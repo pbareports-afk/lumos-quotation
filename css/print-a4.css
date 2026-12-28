@@ -1,0 +1,400 @@
+/* Exact 1:1 A4 Quotation Paper Styling matching ใบเสนอราคาลูมอส.pdf Page 2 */
+
+.qt-paper {
+  width: 210mm;
+  min-height: 297mm;
+  background: #FFFFFF;
+  color: #111827;
+  padding: 13mm 15mm 12mm;
+  font-family: 'IBM Plex Sans Thai', sans-serif;
+  font-size: 11px;
+  line-height: 1.45;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 20px rgba(13, 27, 42, 0.12);
+  border: 1px solid #E4E7EC;
+  margin: 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.qt-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.qt-company-block {
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: #1F2937;
+}
+
+.qt-company-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 2px;
+}
+
+.qt-brand-right {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.qt-doc-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #C87D14;
+  margin-top: 2px;
+  margin-bottom: 4px;
+}
+
+.qt-meta-table {
+  border-collapse: collapse;
+  font-size: 10.5px;
+}
+
+.qt-meta-lbl {
+  color: #4B5563;
+  padding: 1px 10px 1px 0;
+  text-align: right;
+}
+
+.qt-meta-val {
+  font-weight: 700;
+  color: #111827;
+  padding: 1px 0;
+  text-align: right;
+}
+
+.qt-divider-bar {
+  height: 2.5px;
+  background: linear-gradient(90deg, #9CA3AF 0%, #D99B00 100%);
+  margin: 10px 0 12px;
+}
+
+.qt-info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.qt-info-box {
+  background: #F9FAFB;
+  border: 1px solid #E5E7EB;
+  border-radius: 5px;
+  padding: 8px 12px;
+}
+
+.qt-info-lbl {
+  font-size: 9.5px;
+  color: #6B7280;
+  margin-bottom: 3px;
+}
+
+.qt-info-main {
+  font-size: 12px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.qt-info-sub {
+  font-size: 10px;
+  color: #4B5563;
+}
+
+.qt-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 12px;
+}
+
+.qt-table thead th {
+  background: #111827;
+  color: #FFFFFF;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 6px 8px;
+  text-align: left;
+}
+
+.qt-table tbody td {
+  padding: 7px 8px;
+  border-bottom: 1px solid #E5E7EB;
+  vertical-align: top;
+  font-size: 10.5px;
+}
+
+.qt-c { text-align: center !important; }
+.qt-r { text-align: right !important; }
+
+.qt-item-title {
+  font-weight: 700;
+  color: #111827;
+  font-size: 11px;
+  margin-bottom: 2px;
+}
+
+.qt-item-specs {
+  font-size: 9.8px;
+  color: #374151;
+  line-height: 1.45;
+}
+
+.qt-summary-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 18px;
+  align-items: start;
+  margin-bottom: 12px;
+}
+
+.qt-bank-heading {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 5px;
+}
+
+.qt-bank-box {
+  border: 1px dashed #CBD5E1;
+  background: #FAFAFA;
+  border-radius: 6px;
+  padding: 9px 12px;
+  font-size: 10px;
+  line-height: 1.55;
+  color: #1F2937;
+}
+
+.qt-bank-note {
+  font-weight: 700;
+  color: #111827;
+  margin-top: 2px;
+}
+
+.qt-totals-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.qt-total-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10.5px;
+  color: #374151;
+  padding: 1px 4px;
+}
+
+.qt-grand-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #FFF6DC;
+  border: 1.5px solid #D99B00;
+  border-radius: 5px;
+  padding: 7px 11px;
+  margin-top: 4px;
+  font-weight: 700;
+  font-size: 12px;
+  color: #111827;
+}
+
+.qt-grand-val {
+  color: #B4690E;
+  font-size: 14px;
+}
+
+.qt-baht-text {
+  text-align: right;
+  font-size: 9.8px;
+  color: #4B5563;
+  margin-top: 2px;
+}
+
+.qt-payment-schedule {
+  margin-bottom: 12px;
+}
+
+.qt-schedule-title {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #B4690E;
+  border-left: 3px solid #D99B00;
+  padding-left: 7px;
+  margin-bottom: 6px;
+}
+
+.qt-pay-pills {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px;
+}
+
+.qt-pay-pill {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid #E5E7EB;
+  background: #FAFAFA;
+  border-radius: 5px;
+  padding: 6px 10px;
+  font-size: 10px;
+}
+
+.qt-pay-pct {
+  display: inline-block;
+  background: #FEF3C7;
+  color: #B4690E;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  margin-right: 6px;
+}
+
+.qt-pay-amt {
+  font-weight: 700;
+  color: #111827;
+}
+
+.qt-sig-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.qt-sig-box {
+  border: 1px solid #D1D5DB;
+  border-radius: 6px;
+  padding: 8px 12px 10px;
+  min-height: 118px;
+  display: flex;
+  flex-direction: column;
+}
+
+.qt-sig-head {
+  text-align: center;
+  font-size: 10px;
+  color: #4B5563;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+
+.qt-sig-body.center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.qt-preparer-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 3px;
+}
+
+.qt-sig-img-slot {
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qt-sig-img {
+  max-height: 44px;
+  max-width: 170px;
+  object-fit: contain;
+}
+
+.qt-sig-line {
+  width: 72%;
+  border-bottom: 1px solid #9CA3AF;
+  margin-bottom: 4px;
+}
+
+.qt-sig-paren {
+  font-size: 10px;
+  color: #1F2937;
+  margin-bottom: 2px;
+}
+
+.qt-sig-sub {
+  font-size: 9.5px;
+  color: #4B5563;
+}
+
+.qt-sig-date {
+  font-size: 9.5px;
+  color: #374151;
+  margin-top: 4px;
+}
+
+.qt-audit-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.qt-audit-text {
+  font-size: 8.8px;
+  color: #6B7280;
+}
+
+.qt-qr {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+}
+
+.qt-bottom-bar {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid #E5E7EB;
+  padding-top: 5px;
+  margin-top: 6px;
+  font-size: 8.8px;
+  color: #6B7280;
+}
+
+/* Print-only container hidden on screen */
+#printOnlyContainer {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  body {
+    background: #FFFFFF !important;
+  }
+
+  body > *:not(#printOnlyContainer) {
+    display: none !important;
+  }
+
+  #printOnlyContainer {
+    display: block !important;
+  }
+
+  .qt-paper {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    width: 210mm !important;
+    min-height: 297mm !important;
+  }
+}

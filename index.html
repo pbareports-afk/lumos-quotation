@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0D1B2A" />
+  <title>Lumos Solar — ระบบออกใบเสนอราคา</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./css/styles.css" />
+  <link rel="stylesheet" href="./css/print-a4.css" />
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+  <!-- LOGIN SCREEN -->
+  <div class="login-screen" id="loginScreen">
+    <div class="login-panel">
+      <div class="login-brand">
+        <svg width="160" height="36" viewBox="0 0 210 44" fill="none" aria-label="LUMOS SOLAR">
+          <text x="2" y="25" font-family="IBM Plex Sans Thai, sans-serif" font-size="24" font-weight="600" letter-spacing="4" fill="#0D1B2A">LUM</text>
+          <circle cx="136" cy="17" r="10.5" stroke="#D99B00" stroke-width="2.6" fill="none"/>
+          <text x="154" y="25" font-family="IBM Plex Sans Thai, sans-serif" font-size="24" font-weight="600" letter-spacing="4" fill="#0D1B2A">S</text>
+          <text x="72" y="40" font-family="IBM Plex Sans Thai, sans-serif" font-size="10.5" font-weight="700" letter-spacing="5" fill="#C87D14">SOLAR</text>
+        </svg>
+        <h1>ระบบออกใบเสนอราคา</h1>
+        <p>บริษัท ลูมอส โซลาร์ จำกัด</p>
+      </div>
+
+      <form id="loginForm" class="form-stack">
+        <div class="field">
+          <label for="loginUsername">ชื่อผู้ใช้</label>
+          <input type="text" id="loginUsername" class="input" autocomplete="username" placeholder="เช่น superadmin, admin, sale" required />
+        </div>
+        <div class="field">
+          <label for="loginPassword">รหัสผ่าน</label>
+          <input type="password" id="loginPassword" class="input" autocomplete="current-password" placeholder="กรอกรหัสผ่าน" required />
+        </div>
+        <div class="error-banner" id="loginError" hidden></div>
+        <button type="submit" class="btn btn-primary btn-block" id="loginSubmitBtn">เข้าสู่ระบบ</button>
+      </form>
+
+      <div class="demo-accounts-box" id="demoAccountsBox">
+        <div class="demo-box-title">ทดลองใช้งานด่วน (โหมด Demo ในเครื่อง)</div>
+        <div class="demo-pills">
+          <button type="button" class="btn btn-sm btn-outline" data-demo-user="superadmin" data-demo-pass="lumos1234">Super Admin</button>
+          <button type="button" class="btn btn-sm btn-outline" data-demo-user="admin" data-demo-pass="admin1234">Admin</button>
+          <button type="button" class="btn btn-sm btn-outline" data-demo-user="sale" data-demo-pass="sale1234">Sale</button>
+        </div>
+      </div>
+
+      <details class="gas-connect-details">
+        <summary>ตั้งค่าเชื่อมต่อ Google Sheet (Google Apps Script URL)</summary>
+        <div class="form-stack" style="margin-top: 10px;">
+          <input type="url" id="loginGasUrl" class="input" placeholder="https://script.google.com/macros/s/.../exec" />
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm btn-outline" id="saveLoginGasBtn">บันทึก URL</button>
+            <button type="button" class="btn btn-sm btn-outline" id="testLoginGasBtn">ทดสอบการเชื่อมต่อ</button>
+          </div>
+          <div class="help-text" id="loginGasStatus"></div>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- MAIN APP SHELL -->
+  <div class="app-shell" id="appShell" hidden>
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="sidebar-logo">
+          <span class="logo-mark">L</span>
+          <div>
+            <div class="logo-title">LUMOS SOLAR</div>
+            <div class="logo-sub">Quotation System</div>
+          </div>
+        </div>
+        <button type="button" class="icon-btn mobile-only" id="closeSidebarBtn" aria-label="ปิดเมนู">✕</button>
+      </div>
+
+      <div class="sidebar-cta-wrap">
+        <button type="button" class="btn btn-primary btn-block" id="sidebarNewQuoteBtn">+ ออกใบเสนอราคาใหม่</button>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebarNav">
+        <button type="button" class="nav-link active" data-view="dashboard">แดชบอร์ด</button>
+        <button type="button" class="nav-link" data-view="quotations">
+          <span>รายการใบเสนอราคา</span>
+          <span class="nav-pill" id="navQuoteCount">0</span>
+        </button>
+        <button type="button" class="nav-link" data-view="customers">ลูกค้า & ลายเซ็น</button>
+        <button type="button" class="nav-link" data-view="catalog">ระบบ & แอดออนเสริม</button>
+        <button type="button" class="nav-link" data-view="company">ข้อมูลบริษัท</button>
+        <button type="button" class="nav-link" data-view="users" id="navUsersLink" hidden>ผู้ใช้งาน (สิทธิ์)</button>
+      </nav>
+
+      <div class="sidebar-user">
+        <div class="user-meta">
+          <div class="user-name" id="sidebarUserName">-</div>
+          <div class="user-role" id="sidebarUserRole">-</div>
+        </div>
+        <button type="button" class="btn btn-sm btn-ghost-light" id="logoutBtn">ออก</button>
+      </div>
+    </aside>
+
+    <div class="backdrop" id="sidebarBackdrop"></div>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn mobile-only" id="openSidebarBtn" aria-label="เปิดเมนู">☰</button>
+          <button type="button" class="icon-btn desktop-only" id="toggleSidebarBtn" title="ซ่อน/แสดงแถบเมนู">◧</button>
+          <div>
+            <h1 class="topbar-title" id="topbarTitle">แดชบอร์ด</h1>
+            <div class="topbar-sub" id="topbarSub">ภาพรวมการออกใบเสนอราคา</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span class="mode-tag" id="modeTag">Demo Mode</span>
+          <button type="button" class="btn btn-sm btn-primary" id="topbarNewQuoteBtn">+ ออกใบเสนอราคา</button>
+        </div>
+      </header>
+
+      <main class="main-body">
+        <!-- VIEW 1: DASHBOARD -->
+        <section class="view active" id="view-dashboard">
+          <div class="kpi-strip" id="dashboardKpis"></div>
+
+          <div class="dash-split">
+            <div class="panel">
+              <div class="panel-head">
+                <h2>ใบเสนอราคาล่าสุด</h2>
+                <button type="button" class="btn btn-sm btn-outline" id="dashViewAllBtn">ดูทั้งหมด</button>
+              </div>
+              <div class="table-wrap desktop-only-block">
+                <table class="tbl">
+                  <thead>
+                    <tr>
+                      <th>เลขที่เอกสาร</th>
+                      <th>ลูกค้า</th>
+                      <th>ระบบ</th>
+                      <th class="t-right">ยอดสุทธิ (บาท)</th>
+                      <th>สถานะ</th>
+                      <th class="t-right">จัดการ</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashRecentTbody"></tbody>
+                </table>
+              </div>
+              <div class="cards-stack mobile-tablet-cards" id="dashRecentCards"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <h2>สรุปสถานะใบเสนอราคา</h2>
+              </div>
+              <div id="dashStatusSummary" class="status-bars"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: QUOTATIONS LIST -->
+        <section class="view" id="view-quotations">
+          <div class="panel">
+            <div class="toolbar">
+              <input type="text" id="qtSearchInput" class="input flex-1" placeholder="ค้นหาเลขที่เอกสาร, ชื่อลูกค้า, ระบบ, พนักงานขาย..." />
+              <select id="qtStatusFilter" class="input w-auto">
+                <option value="">ทุกสถานะ</option>
+                <option value="draft">แบบร่าง (Draft)</option>
+                <option value="sent">ส่งลูกค้าแล้ว</option>
+                <option value="approved">อนุมัติ / สั่งซื้อแล้ว</option>
+                <option value="rejected">ยกเลิก / ไม่ผ่าน</option>
+              </select>
+              <button type="button" class="btn btn-outline" id="exportQuotesExcelBtn">ส่งออก Excel</button>
+            </div>
+
+            <div class="table-wrap desktop-only-block">
+              <table class="tbl">
+                <thead>
+                  <tr>
+                    <th>เลขที่เอกสาร</th>
+                    <th>วันที่ออก</th>
+                    <th>ลูกค้า</th>
+                    <th>ระบบหลัก</th>
+                    <th class="t-right">ยอดสุทธิ (บาท)</th>
+                    <th>ผู้เสนอราคา</th>
+                    <th>สถานะ</th>
+                    <th class="t-right">จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody id="qtListTbody"></tbody>
+              </table>
+            </div>
+            <div class="cards-stack mobile-tablet-cards" id="qtListCards"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: QUOTATION BUILDER + LIVE A4 PREVIEW -->
+        <section class="view" id="view-builder">
+          <div class="builder-topbar">
+            <button type="button" class="btn btn-sm btn-outline" id="builderBackBtn">← กลับหน้ารายการ</button>
+            <div class="builder-mode-switch mobile-tablet-only">
+              <button type="button" class="btn btn-sm btn-outline active" id="tabBuilderFormBtn">กรอกข้อมูล</button>
+              <button type="button" class="btn btn-sm btn-outline" id="tabBuilderPreviewBtn">ดูตัวอย่าง A4</button>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-sm btn-outline" id="builderRevisionBtn" hidden>สร้าง Revision ถัดไป</button>
+              <button type="button" class="btn btn-sm btn-outline" id="builderPrintBtn">พิมพ์ / บันทึก PDF</button>
+              <button type="button" class="btn btn-sm btn-primary" id="builderSaveBtn">บันทึกใบเสนอราคา</button>
+            </div>
+          </div>
+
+          <div class="builder-grid">
+            <!-- LEFT: CLEAN FORM -->
+            <div class="builder-form-col" id="builderFormCol">
+              <div class="panel">
+                <h3 class="sec-title">1. ข้อมูลเอกสาร & ลูกค้า</h3>
+                <div class="grid-3">
+                  <div class="field">
+                    <label>เลขที่เอกสาร</label>
+                    <input type="text" id="b_docNo" class="input" />
+                  </div>
+                  <div class="field">
+                    <label>Revision</label>
+                    <input type="text" id="b_revision" class="input" value="R1" />
+                  </div>
+                  <div class="field">
+                    <label>สถานะ</label>
+                    <select id="b_status" class="input">
+                      <option value="draft">แบบร่าง (Draft)</option>
+                      <option value="sent">ส่งลูกค้าแล้ว</option>
+                      <option value="approved">อนุมัติ / สั่งซื้อแล้ว</option>
+                      <option value="rejected">ยกเลิก</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid-2" style="margin-top: 10px;">
+                  <div class="field">
+                    <label>วันที่ออกเอกสาร</label>
+                    <input type="date" id="b_issueDate" class="input" />
+                  </div>
+                  <div class="field">
+                    <label>ยืนราคาถึง</label>
+                    <input type="date" id="b_validUntil" class="input" />
+                  </div>
+                </div>
+
+                <div class="field" style="margin-top: 12px;">
+                  <div class="label-row">
+                    <label>เลือกลูกค้าจากระบบ (หรือพิมพ์ใหม่ด้านล่าง)</label>
+                    <button type="button" class="link-btn" id="b_quickAddCustomerBtn">+ เพิ่มลูกค้าใหม่</button>
+                  </div>
+                  <select id="b_customerSelect" class="input">
+                    <option value="">-- เลือกลูกค้า --</option>
+                  </select>
+                </div>
+
+                <div class="grid-2" style="margin-top: 10px;">
+                  <div class="field">
+                    <label>ชื่อลูกค้า / บริษัท *</label>
+                    <input type="text" id="b_customerName" class="input" placeholder="เช่น รัชดาทิพย์ ตั้งวิเศษไพบูลย์" />
+                  </div>
+                  <div class="field">
+                    <label>เบอร์โทรลูกค้า</label>
+                    <input type="text" id="b_customerPhone" class="input" placeholder="08X-XXX-XXXX" />
+                  </div>
+                </div>
+
+                <div class="grid-2" style="margin-top: 10px;">
+                  <div class="field">
+                    <label>ที่อยู่ออกใบกำกับภาษี</label>
+                    <input type="text" id="b_customerAddress" class="input" placeholder="เว้นว่าง = ไม่ได้ระบุที่อยู่" />
+                  </div>
+                  <div class="field">
+                    <label>สถานที่ติดตั้ง</label>
+                    <input type="text" id="b_installLocation" class="input" value="ที่เดียวกับที่อยู่ลูกค้า" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-head">
+                  <h3 class="sec-title">2. รายการระบบ & แอดออนเสริม</h3>
+                  <div class="btn-row">
+                    <select id="b_catalogPicker" class="input input-sm">
+                      <option value="">+ เพิ่มจากแคตตาล็อก...</option>
+                    </select>
+                    <button type="button" class="btn btn-sm btn-outline" id="b_addCustomItemBtn">+ เพิ่มรายการเอง</button>
+                  </div>
+                </div>
+                <div id="b_itemsContainer" class="items-editor-list"></div>
+
+                <div class="warranty-toggle-box">
+                  <label class="check-row">
+                    <input type="checkbox" id="b_includeWarranty" checked />
+                    <span>แสดงรายการ "การรับประกัน" (0.00 บาท) ในตารางใบเสนอราคา</span>
+                  </label>
+                  <details style="margin-top: 6px;">
+                    <summary class="help-link">แก้ไขข้อความการรับประกันเฉพาะใบนี้</summary>
+                    <textarea id="b_warrantyText" class="input textarea" rows="6" style="margin-top: 6px;"></textarea>
+                  </details>
+                </div>
+              </div>
+
+              <div class="panel">
+                <h3 class="sec-title">3. สรุปราคา & เงื่อนไขการชำระเงิน</h3>
+                <div class="grid-3">
+                  <div class="field">
+                    <label>ส่วนลด (บาท)</label>
+                    <input type="number" id="b_discount" class="input" min="0" step="100" value="0" />
+                  </div>
+                  <div class="field">
+                    <label>แผนการชำระเงิน</label>
+                    <select id="b_paymentPlan" class="input"></select>
+                  </div>
+                  <div class="field">
+                    <label>ภาษีมูลค่าเพิ่ม (VAT 7%)</label>
+                    <label class="check-row" style="height: 40px;">
+                      <input type="checkbox" id="b_vatEnabled" />
+                      <span>คิด VAT 7% เพิ่ม</span>
+                    </label>
+                  </div>
+                </div>
+                <div class="price-summary-bar" id="b_priceSummaryBar"></div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-head">
+                  <h3 class="sec-title">4. ลายเซ็นลูกค้าออนไลน์ (ผู้ยืนยันการสั่งซื้อ)</h3>
+                  <div class="btn-row">
+                    <button type="button" class="btn btn-sm btn-outline" id="b_clearSigBtn">ล้างลายเซ็น</button>
+                  </div>
+                </div>
+                <div class="sig-pad-wrap">
+                  <canvas id="builderSigCanvas" class="sig-canvas"></canvas>
+                </div>
+                <div class="grid-2" style="margin-top: 10px;">
+                  <div class="field">
+                    <label>วันที่ลูกค้าลงนาม</label>
+                    <input type="date" id="b_signedDate" class="input" />
+                  </div>
+                  <div class="field">
+                    <label>ชื่อผู้เสนอราคา</label>
+                    <input type="text" id="b_preparedByName" class="input" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT: LIVE A4 PREVIEW -->
+            <div class="builder-preview-col" id="builderPreviewCol">
+              <div class="preview-stage">
+                <div class="preview-scale-wrap" id="builderA4Preview"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: CUSTOMERS + ONLINE SIGNATURE -->
+        <section class="view" id="view-customers">
+          <div class="panel">
+            <div class="toolbar">
+              <input type="text" id="cusSearchInput" class="input flex-1" placeholder="ค้นหาชื่อลูกค้า, เบอร์โทร, ที่อยู่..." />
+              <button type="button" class="btn btn-primary" id="addCustomerBtn">+ เพิ่มลูกค้าใหม่</button>
+            </div>
+            <div class="table-wrap desktop-only-block">
+              <table class="tbl">
+                <thead>
+                  <tr>
+                    <th>ชื่อ-นามสกุล</th>
+                    <th>เบอร์โทร / อีเมล</th>
+                    <th>ที่อยู่ / สถานที่ติดตั้ง</th>
+                    <th>ลายเซ็นออนไลน์</th>
+                    <th>ผู้ดูแล</th>
+                    <th class="t-right">จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody id="cusTbody"></tbody>
+              </table>
+            </div>
+            <div class="cards-stack mobile-tablet-cards" id="cusCards"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: CATALOG (SYSTEMS & ADD-ONS) -->
+        <section class="view" id="view-catalog">
+          <div class="panel">
+            <div class="toolbar">
+              <select id="catCategoryFilter" class="input w-auto">
+                <option value="">ทั้งหมด (ระบบ & แอดออน)</option>
+                <option value="system">ชุดระบบโซลาร์เซลล์</option>
+                <option value="addon">แอดออนเสริม (เช่น ตาข่ายกันนก)</option>
+              </select>
+              <div class="flex-1"></div>
+              <button type="button" class="btn btn-primary" id="addCatalogBtn">+ เพิ่มระบบ / แอดออน</button>
+            </div>
+            <div class="catalog-grid" id="catalogGrid"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 6: COMPANY SETTINGS -->
+        <section class="view" id="view-company">
+          <form id="companyForm" class="panel form-stack">
+            <div class="panel-head">
+              <div>
+                <h2>ข้อมูลบริษัท การรับประกัน และการชำระเงิน</h2>
+                <p class="help-text" id="companyRoleHint">ข้อมูลนี้จะถูกนำไปแสดงบนหัวและท้ายใบเสนอราคา PDF อัตโนมัติ</p>
+              </div>
+              <button type="submit" class="btn btn-primary" id="saveCompanyBtn">บันทึกข้อมูลบริษัท</button>
+            </div>
+
+            <div class="grid-2">
+              <div class="field"><label>ชื่อบริษัท</label><input type="text" id="c_companyName" class="input" required /></div>
+              <div class="field"><label>เลขประจำตัวผู้เสียภาษี</label><input type="text" id="c_taxId" class="input" /></div>
+              <div class="field"><label>ที่อยู่ (บรรทัด 1)</label><input type="text" id="c_addressLine1" class="input" /></div>
+              <div class="field"><label>ที่อยู่ (บรรทัด 2)</label><input type="text" id="c_addressLine2" class="input" /></div>
+              <div class="field"><label>เบอร์โทรศัพท์</label><input type="text" id="c_phone" class="input" /></div>
+              <div class="field"><label>LINE ID</label><input type="text" id="c_lineId" class="input" /></div>
+              <div class="field"><label>เว็บไซต์</label><input type="text" id="c_website" class="input" /></div>
+              <div class="field"><label>จำนวนวันยืนราคาเริ่มต้น</label><input type="number" id="c_validDays" class="input" min="1" value="30" /></div>
+            </div>
+
+            <hr class="hr" />
+            <h3 class="sec-title">ข้อมูลบัญชีธนาคาร (การชำระเงิน)</h3>
+            <div class="grid-2">
+              <div class="field"><label>ธนาคาร / ประเภทบัญชี</label><input type="text" id="c_bankName" class="input" /></div>
+              <div class="field"><label>เลขที่บัญชี</label><input type="text" id="c_bankAccountNo" class="input" /></div>
+              <div class="field"><label>ชื่อบัญชี</label><input type="text" id="c_bankAccountName" class="input" /></div>
+              <div class="field"><label>หมายเหตุการโอน</label><input type="text" id="c_bankNote" class="input" /></div>
+            </div>
+
+            <hr class="hr" />
+            <div class="field">
+              <label>เงื่อนไขการรับประกันเริ่มต้น (บรรทัดละ 1 ข้อ)</label>
+              <textarea id="c_defaultWarranty" class="input textarea" rows="8"></textarea>
+            </div>
+          </form>
+        </section>
+
+        <!-- VIEW 7: USERS & RBAC -->
+        <section class="view" id="view-users">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>จัดการผู้ใช้งานและสิทธิ์การเข้าถึง</h2>
+                <p class="help-text" id="usersRoleHint"></p>
+              </div>
+              <button type="button" class="btn btn-primary" id="addUserBtn">+ เพิ่มผู้ใช้งาน</button>
+            </div>
+            <div class="table-wrap desktop-only-block">
+              <table class="tbl">
+                <thead>
+                  <tr>
+                    <th>ชื่อผู้ใช้</th>
+                    <th>ชื่อ-นามสกุล</th>
+                    <th>ตำแหน่ง</th>
+                    <th>เบอร์โทร</th>
+                    <th>สิทธิ์ (Role)</th>
+                    <th>สถานะ</th>
+                    <th class="t-right">จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTbody"></tbody>
+              </table>
+            </div>
+            <div class="cards-stack mobile-tablet-cards" id="usersCards"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- MOBILE BOTTOM NAV -->
+    <nav class="mobile-bottom-nav" aria-label="เมนูมือถือ">
+      <button type="button" class="bnav-item active" data-view="dashboard"><span>ภาพรวม</span></button>
+      <button type="button" class="bnav-item" data-view="quotations"><span>ใบเสนอราคา</span></button>
+      <button type="button" class="bnav-item" data-view="customers"><span>ลูกค้า</span></button>
+      <button type="button" class="bnav-item" data-view="catalog"><span>ระบบ/แอดออน</span></button>
+    </nav>
+  </div>
+
+  <!-- MODAL: CUSTOMER + ONLINE SIGNATURE -->
+  <div class="modal-bg" id="customerModal" hidden>
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="customerModalTitle">เพิ่มข้อมูลลูกค้า</h3>
+        <button type="button" class="icon-btn" data-close-modal="customerModal">✕</button>
+      </div>
+      <form id="customerForm" class="modal-body form-stack">
+        <input type="hidden" id="cf_id" />
+        <div class="grid-2">
+          <div class="field"><label>ชื่อ-นามสกุล / บริษัท *</label><input type="text" id="cf_fullName" class="input" required /></div>
+          <div class="field"><label>เบอร์โทรศัพท์</label><input type="text" id="cf_phone" class="input" /></div>
+          <div class="field"><label>อีเมล</label><input type="email" id="cf_email" class="input" /></div>
+          <div class="field"><label>เลขผู้เสียภาษี (ถ้ามี)</label><input type="text" id="cf_taxId" class="input" /></div>
+        </div>
+        <div class="field"><label>ที่อยู่ออกใบกำกับภาษี</label><input type="text" id="cf_address" class="input" /></div>
+        <div class="field"><label>สถานที่ติดตั้ง</label><input type="text" id="cf_installAddress" class="input" value="ที่เดียวกับที่อยู่ลูกค้า" /></div>
+
+        <div class="field">
+          <div class="label-row">
+            <label>ช่องเซ็นชื่อลูกค้าออนไลน์ (ใช้นิ้ว / เมาส์ / Apple Pencil)</label>
+            <button type="button" class="link-btn" id="cf_clearSigBtn">ล้างลายเซ็น</button>
+          </div>
+          <div class="sig-pad-wrap">
+            <canvas id="customerSigCanvas" class="sig-canvas"></canvas>
+          </div>
+        </div>
+
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" data-close-modal="customerModal">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึกข้อมูลลูกค้า</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CATALOG ITEM -->
+  <div class="modal-bg" id="catalogModal" hidden>
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="catalogModalTitle">เพิ่มระบบ / แอดออน</h3>
+        <button type="button" class="icon-btn" data-close-modal="catalogModal">✕</button>
+      </div>
+      <form id="catalogForm" class="modal-body form-stack">
+        <input type="hidden" id="catf_id" />
+        <div class="grid-2">
+          <div class="field">
+            <label>ประเภท</label>
+            <select id="catf_category" class="input">
+              <option value="system">ชุดระบบโซลาร์เซลล์</option>
+              <option value="addon">แอดออนเสริม</option>
+            </select>
+          </div>
+          <div class="field"><label>หน่วย</label><input type="text" id="catf_unit" class="input" value="Set" required /></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label>ชื่อรายการ *</label><input type="text" id="catf_name" class="input" required /></div>
+          <div class="field"><label>ราคาต่อหน่วย (บาท) *</label><input type="number" id="catf_price" class="input" min="0" step="100" required /></div>
+        </div>
+        <div class="field">
+          <label>รายละเอียดสเปกอุปกรณ์ (บรรทัดละ 1 ข้อ)</label>
+          <textarea id="catf_specs" class="input textarea" rows="6" placeholder="เช่น แผงโซลาร์เซลล์ Tier 1 ยี่ห้อ Trina 625W จำนวน 5 แผง"></textarea>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" data-close-modal="catalogModal">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึกรายการ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: USER ACCOUNT -->
+  <div class="modal-bg" id="userModal" hidden>
+    <div class="modal-box modal-sm">
+      <div class="modal-head">
+        <h3 id="userModalTitle">เพิ่มผู้ใช้งาน</h3>
+        <button type="button" class="icon-btn" data-close-modal="userModal">✕</button>
+      </div>
+      <form id="userForm" class="modal-body form-stack">
+        <input type="hidden" id="uf_id" />
+        <div class="field"><label>ชื่อผู้ใช้ (Username) *</label><input type="text" id="uf_username" class="input" required /></div>
+        <div class="field"><label>รหัสผ่าน <span class="help-text" id="uf_passHint">(จำเป็นสำหรับผู้ใช้ใหม่)</span></label><input type="password" id="uf_password" class="input" /></div>
+        <div class="field"><label>ชื่อ-นามสกุล (แสดงบนใบเสนอราคา) *</label><input type="text" id="uf_fullName" class="input" required /></div>
+        <div class="grid-2">
+          <div class="field"><label>ตำแหน่ง</label><input type="text" id="uf_position" class="input" value="พนักงานขาย" /></div>
+          <div class="field"><label>เบอร์โทร</label><input type="text" id="uf_phone" class="input" /></div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>สิทธิ์ (Role)</label>
+            <select id="uf_role" class="input"></select>
+          </div>
+          <div class="field">
+            <label>สถานะบัญชี</label>
+            <select id="uf_active" class="input">
+              <option value="true">เปิดใช้งาน</option>
+              <option value="false">ปิดใช้งาน</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" data-close-modal="userModal">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึกผู้ใช้งาน</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PRINT-ONLY A4 CONTAINER -->
+  <div id="printOnlyContainer"></div>
+
+  <!-- TOASTS -->
+  <div class="toast-stack" id="toastStack"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
